@@ -10,8 +10,8 @@ Hold both arms straight forward (MuJoCo twin's zero pose) and press Enter:
     assuming each joint's sign is +1 (check the directions in the twin)
 
     source ~/anaconda3/etc/profile.d/conda.sh && conda activate lerobot
-    python training/read_joints.py
-    ROBOT_PORT1=/dev/ttyACM0 ROBOT_PORT2=/dev/ttyACM1 python training/read_joints.py
+    python tools/read_joints.py
+    ROBOT_PORT1=/dev/ttyACM0 ROBOT_PORT2=/dev/ttyACM1 python tools/read_joints.py
 """
 
 import math
