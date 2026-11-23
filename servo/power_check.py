@@ -53,7 +53,7 @@ def main() -> None:
         use_head=False,
         use_degrees=True,
         wheel_radius=0.062,
-        wheelbase=0.505,
+        wheelbase=0.524,
     )
     robot = make_robot_from_config(config)
     robot.connect(calibrate=False)
