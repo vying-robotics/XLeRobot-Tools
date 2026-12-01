@@ -1,0 +1,5 @@
+# Lint only (ruff check). Do not run ruff format: it removes the docstrings' 4-space continuation indent.
+line-length = 120
+
+[lint]
+select = ["E", "F", "W", "I"]
