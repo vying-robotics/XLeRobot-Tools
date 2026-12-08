@@ -6,7 +6,7 @@ Connects to robot with LeRobot (xlerobot_2wheels, no head, degrees, udev port na
     and prints the 12 arm joints (degrees; grippers 0-100)
 
 Hold both arms straight forward (MuJoCo twin's zero pose) and press Enter:
-    it prints the `offsets:` line for src/xlerobot_sim/config/twin_bridge.yaml,
+    it prints the `offsets:` line for src/xlerobot_hardware/config/twin_bridge.yaml,
     assuming each joint's sign is +1 (check the directions in the twin)
 
     source ~/anaconda3/etc/profile.d/conda.sh && conda activate lerobot
@@ -66,7 +66,7 @@ def main() -> None:
                 # offset = -LeRobot angle. Gripper entries are ignored by bridge (uses gripper_closed/open)
                 offsets = [0.0 if k.endswith("gripper.pos") else -math.radians(v) for k, v in zip(KEYS, values)]
                 
-                print("\n\nCaptured. For src/xlerobot_sim/config/twin_bridge.yaml:")
+                print("\n\nCaptured. For src/xlerobot_hardware/config/twin_bridge.yaml:")
                 print("    offsets: [" + ", ".join(f"{o:.3f}" for o in offsets) + "]")
                 print(f"    (grippers now read {values[5]:.0f} / {values[11]:.0f}: close both fully and capture again "
                       "to check that closed reads about 0)\n")
