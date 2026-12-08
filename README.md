@@ -47,7 +47,7 @@ With udev names, export them once in `~/.bashrc`
 
 ## docking/ (opennav_docking + AprilTag)
 
-Dock scripts read external_detection_* offsets, frames, and dock poses from your docking_server YAML (`--config`)
+Dock scripts read external_detection_* offsets, frames, and dock poses from your docking_server YAML(s) (`--config`; several are merged in order, like ROS: the platform's `docking.yaml`, then a robot profile's overrides)
 
 | Script | What it does |
 | --- | --- |

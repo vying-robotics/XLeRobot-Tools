@@ -23,7 +23,8 @@ from tf2_ros import Buffer, TransformListener
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--config", required=True, help="docking_server parameter YAML")
+    parser.add_argument("--config", required=True, nargs="+",
+                        help="docking_server parameter YAML(s), merged in order: platform, then profile")
     parser.add_argument("--plugin", default=None, help="dock plugin name (default: the first in dock_plugins)")
     parser.add_argument("--dock", default=None, help="dock id from `docks` (default: the first)")
     parser.add_argument("--seconds", type=float, default=15.0)

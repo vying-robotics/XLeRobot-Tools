@@ -17,7 +17,8 @@ from tf2_ros import Buffer, TransformListener
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--config", required=True, help="docking_server parameter YAML")
+    parser.add_argument("--config", required=True, nargs="+",
+                        help="docking_server parameter YAML(s), merged in order: platform, then profile")
     parser.add_argument("--plugin", default=None, help="dock plugin name (default: first in dock_plugins)")
     parser.add_argument("--tag-frame", required=True, help="TF frame of detected tag")
     parser.add_argument("--seconds", type=float, default=4.0)

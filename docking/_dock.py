@@ -36,11 +36,22 @@ def server_rotation(roll: float, pitch: float, yaw: float) -> Rotation:
     return Rotation.from_quat(set_euler(pitch, roll, yaw))
 
 
-class DockConfig:
-    """external_detection_* offsets, frames, and dock poses from a docking_server YAML file"""
+def _merge(base: dict, over: dict) -> dict:
+    """Nested dicts merged like ROS parameter files given in order: later values win"""
+    out = dict(base)
+    for key, value in over.items():
+        out[key] = _merge(out[key], value) if isinstance(value, dict) and isinstance(out.get(key), dict) else value
+    return out
 
-    def __init__(self, path: str, plugin: str | None = None):
-        params = yaml.safe_load(open(path))["docking_server"]["ros__parameters"]
+
+class DockConfig:
+    """external_detection_* offsets, frames, and dock poses from docking_server YAML file(s), merged in order
+    (e.g. xlerobot_navigation's docking.yaml, then a robot profile's overrides)"""
+
+    def __init__(self, paths: str | list[str], plugin: str | None = None):
+        params: dict = {}
+        for path in [paths] if isinstance(paths, str) else paths:
+            params = _merge(params, yaml.safe_load(open(path))["docking_server"]["ros__parameters"])
         self.plugin = plugin or params["dock_plugins"][0]
         p = params[self.plugin]
         self.translation = (p["external_detection_translation_x"], p["external_detection_translation_y"])

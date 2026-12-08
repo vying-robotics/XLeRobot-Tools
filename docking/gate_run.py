@@ -54,11 +54,14 @@ def main():
           and skill("/skills/dock", 150, "dock at"))
     if ok:
         time.sleep(3.0)   # let tag detections settle
-        prefix = subprocess.run(["ros2", "pkg", "prefix", "xlerobot_navigation"],
-                                capture_output=True, text=True).stdout.strip()
+        configs = []   # docking.launch.py's parameter files: the platform's, then the robot profile's (if installed)
+        for pkg, rel in (("xlerobot_navigation", "config/docking.yaml"), ("butler_bringup", "config/docking.yaml")):
+            prefix = subprocess.run(["ros2", "pkg", "prefix", pkg], capture_output=True, text=True).stdout.strip()
+            if prefix:
+                configs.append(os.path.join(prefix, "share", pkg, rel))
         here = os.path.dirname(os.path.abspath(__file__))
         out = subprocess.run(["python3", os.path.join(here, "dock_err.py"),
-                              "--config", os.path.join(prefix, "share/xlerobot_navigation/config/docking.yaml"),
+                              "--config", *configs,
                               "--tag-frame", "workbench_tag", "--seconds", "6"], capture_output=True, text=True)
         print("  dock_err:", out.stdout.strip() or out.stderr.strip()[-300:])
     node.destroy_node()
