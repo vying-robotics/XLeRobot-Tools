@@ -7,7 +7,7 @@ working distance: about 15 cm for the wrist cameras, the table about 0.7 m away 
 a steadier score. Then lock the lens thread (a dab of glue or nail polish) so the focus can't drift
 
     source ~/anaconda3/etc/profile.d/conda.sh && conda activate lerobot
-    python tools/focus_camera.py left_wrist      # head, left_wrist, right_wrist (udev names), or a /dev/video* path
+    python camera/focus_camera.py left_wrist      # head, left_wrist, right_wrist (udev names), or a /dev/video* path
 
 Keys: r = reset the best score, q / Esc = quit
 """
@@ -67,7 +67,8 @@ def main() -> None:
                         cv2.FONT_HERSHEY_SIMPLEX, 0.8, color, 2)
             bar = int((w - 20) * min(state["score"] / max(state["best"], 1e-6), 1.0))
             cv2.rectangle(frame, (10, h - 25), (10 + bar, h - 10), color, -1)
-            cv2.putText(frame, "r = reset best, q = quit", (10, h - 35), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+            cv2.putText(frame, "r = reset best, q = quit", (10, h - 35), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                        (255, 255, 255), 1)
             image = ImageTk.PhotoImage(Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)))
             view.configure(image=image)
             view.image = image  # keep a reference so Tk doesn't drop it

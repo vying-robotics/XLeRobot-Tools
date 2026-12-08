@@ -6,10 +6,11 @@ Reads each arm servo's Present_Voltage (no torque, nothing moves) and exits 1 if
   - a leader board is outside LEADER_MIN_V..LEADER_MAX_V (7.4 V servos, run at 5-6 V; 12 V would damage them),
   - a servo doesn't answer (no servo power on that board)
 
-Run by training/teleop_leader.sh and training/record_real.sh; ports from the same environment variables.
+Run by xlerobot-butler's training scripts (teleop_leader.sh, record_real.sh, rollout_real.sh, dagger_real.sh);
+    ports from the same environment variables.
 
-    python3 tools/check_voltage.py              # followers and leaders
-    python3 tools/check_voltage.py --no-leaders # followers only
+    python3 servo/check_voltage.py              # followers and leaders
+    python3 servo/check_voltage.py --no-leaders # followers only
 """
 
 import argparse

@@ -8,7 +8,7 @@ Each script is standalone: `python3 <script> --help` prints its purpose and usag
 | --- | --- |
 | `servo/`, `dataset/` | LeRobot 0.7 with XLeRobot plugins (`lerobot_robot_xlerobot_2wheels`) |
 | `nav/`, `docking/`, `slam_replay/` | ROS 2 Jazzy, sourced; `docking/`: opennav_docking, apriltag_ros, scipy |
-| `camera/` | ZED SDK (build line in the file) |
+| `camera/` | `zed_check.cpp`: ZED SDK (build line in the file); USB-camera scripts: OpenCV 4.7+ (`focus_camera.py` also Tk, Pillow) |
 | `jetson/` | pyserial, on the workstation the Jetson's debug USB is plugged into |
 
 ## servo/ (LeRobot, Feetech STS3215)
@@ -26,6 +26,11 @@ With udev names, export them once in `~/.bashrc`
 | `gripper_range.py` | Both follower grippers' closed and open readings, moved by hand with torque off | no |
 | `swap_ids.py` | Swap two servo IDs on a bus (two servos assembled in each other's places) | writes IDs |
 | `drive_test.py` | Drive 1 m straight or N turns through `cmd_vel` and compare with wheel encoders | **drives** |
+| `check_voltage.py` | Servo supply voltage on follower and leader boards, before teleop or recording | no |
+| `power_check.py` | Live current draw and bus voltage per servo board, arms holding their pose | holds pose |
+| `read_joints.py` | Arm joint angles live, torque off; captures twin's joint offsets | no |
+| `calibrate_head.py` | Calibrate only the head's pan / tilt servos (IDs 7 and 8, bus 1), keeping arms' calibration | by hand |
+| `set_head.py` | Point the head (pan / tilt) and leave it holding there | **moves head** |
 
 ## nav/ (ROS 2)
 
@@ -81,4 +86,7 @@ Rebuild a map from a recorded run with different settings, in an isolated ROS do
 
 ## camera/
 
-`zed_check.cpp`: list ZED cameras, open each one, save its left image and depth view, print depth statistics
+- `zed_check.cpp`: list ZED cameras, open each one, save its left image and depth view, print depth statistics
+- `calibrate_camera.py`: lens calibration (intrinsics, distortion) of the USB cameras with a printed ChArUco board;
+  writes a ROS camera_info YAML (xlerobot-sim's twin cameras read these)
+- `focus_camera.py`: live focus helper for the USB cameras' screw-in lenses

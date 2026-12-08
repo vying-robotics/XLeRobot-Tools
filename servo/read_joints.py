@@ -6,12 +6,12 @@ Connects to robot with LeRobot (xlerobot_2wheels, no head, degrees, udev port na
     and prints the 12 arm joints (degrees; grippers 0-100)
 
 Hold both arms straight forward (MuJoCo twin's zero pose) and press Enter:
-    it prints the `offsets:` line for src/xlerobot_hardware/config/twin_bridge.yaml,
-    assuming each joint's sign is +1 (check the directions in the twin)
+    it prints the `offsets:` line for xlerobot-ros2's xlerobot_hardware/config/twin_bridge.yaml,
+    assuming each joint's sign is +1 (check directions in the twin)
 
     source ~/anaconda3/etc/profile.d/conda.sh && conda activate lerobot
-    python tools/read_joints.py
-    ROBOT_PORT1=/dev/ttyACM0 ROBOT_PORT2=/dev/ttyACM1 python tools/read_joints.py
+    python servo/read_joints.py
+    ROBOT_PORT1=/dev/ttyACM0 ROBOT_PORT2=/dev/ttyACM1 python servo/read_joints.py
 """
 
 import math
@@ -38,12 +38,12 @@ def main() -> None:
         wheel_radius=0.062,
         wheelbase=0.518,
     )
-    
+
     robot = make_robot_from_config(config)
     robot.connect(calibrate=False)
     robot.bus1.disable_torque()
     robot.bus2.disable_torque()
-    
+
     print("Torque off: move arms by hand. Press Enter with both arms straight forward to capture offsets; "
           "Ctrl+C to quit.\n")
     print("        " + " ".join(f"{m[:11]:>11s}" for m in MOTORS))
@@ -52,7 +52,7 @@ def main() -> None:
         while True:
             obs = robot.get_observation()
             values = [float(obs[k]) for k in KEYS]
-            
+
             left = " ".join(f"{v:11.1f}" for v in values[:6])
             right = " ".join(f"{v:11.1f}" for v in values[6:])
 
@@ -65,8 +65,8 @@ def main() -> None:
                 # twin angle = sign * LeRobot angle (rad) + offset; at twin's zero pose with sign +1:
                 # offset = -LeRobot angle. Gripper entries are ignored by bridge (uses gripper_closed/open)
                 offsets = [0.0 if k.endswith("gripper.pos") else -math.radians(v) for k, v in zip(KEYS, values)]
-                
-                print("\n\nCaptured. For src/xlerobot_hardware/config/twin_bridge.yaml:")
+
+                print("\n\nCaptured. For xlerobot_hardware/config/twin_bridge.yaml (xlerobot-ros2):")
                 print("    offsets: [" + ", ".join(f"{o:.3f}" for o in offsets) + "]")
                 print(f"    (grippers now read {values[5]:.0f} / {values[11]:.0f}: close both fully and capture again "
                       "to check that closed reads about 0)\n")

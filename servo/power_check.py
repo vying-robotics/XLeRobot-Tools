@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Measures XLeRobot's servo current draw and bus voltage per servo board, live, with arms holding their pose
 
-Each STS3215 reports its own current (register Present_Current, 6.5 mA per count) 
-    and supply voltage (Present_Voltage, 0.1 V per count); 
+Each STS3215 reports its own current (register Present_Current, 6.5 mA per count)
+    and supply voltage (Present_Voltage, 0.1 V per count);
     a board's draw is the sum over its servos.
 Use it to check a power source's limit, e.g. a USB-C PD port at 12 V is usually capped at 3 A per board.
 
-Torque is on (arms hold where they are, like during teleop) 
+Torque is on (arms hold where they are, like during teleop)
     Keys, then Enter:
     l  arms limp (reposition them by hand)      h  hold the current pose again
     g  close both grippers for 4 s (put an object in the jaws: holding the box stalls them), then reopen to before
@@ -16,7 +16,7 @@ Torque is on (arms hold where they are, like during teleop)
 A CSV log is written to power_log_<time>.csv (time, per-board current, min voltage)
 
     source ~/anaconda3/etc/profile.d/conda.sh && conda activate lerobot
-    python tools/power_check.py
+    python servo/power_check.py
 """
 
 import csv

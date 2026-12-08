@@ -10,8 +10,8 @@ Direction of positive tilt depends on how the servo is mounted: try a small angl
 the camera turns down; if it turns up, use negative angles
 
     source ~/anaconda3/etc/profile.d/conda.sh && conda activate lerobot
-    python tools/set_head.py --tilt 10     # check direction
-    python tools/set_head.py --tilt 55     # (or -55): camera 55 degrees down, facing forward
+    python servo/set_head.py --tilt 10     # check direction
+    python servo/set_head.py --tilt 55     # (or -55): camera 55 degrees down, facing forward
 """
 
 import argparse

@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Lens calibration (intrinsics + distortion) of the robot's USB cameras with the printed ChArUco board
+"""Lens calibration (intrinsics + distortion) of the robot's USB cameras with the printed ChArUco board.
 
 Hold the board (calibration/charuco_8x6_30mm_letter.pdf: 8 x 6 squares of 30 mm, 22 mm DICT_5X5_100 markers, glued
 flat) in front of the camera and move it slowly: a view is captured automatically each time the board is held still
 in a new place, size or tilt. The terminal shows the corners found, which parts of the image are covered, and how many
 views are saved. Cover the whole image, corners included, at a mix of distances and with tilts of up to ~45 deg. When
 enough views are in (default 30, all 9 image regions, some tilted), it calibrates and writes a ROS camera_info YAML to
-<camera>.yaml in the current folder; copy it into xlerobot_sim/config/cameras/ (the twin's cameras). Same resolution as recording: 640x480 MJPG.
+<camera>.yaml in current folder; copy it into xlerobot-sim's xlerobot_sim/config/cameras/ (the twin's cameras).
+Same resolution as recording: 640x480 MJPG.
 
 Live view: open http://<jetson>:8090 in a browser (e.g. http://192.168.88.42:8090 on ethernet) to see the camera with
-the detected corners (green), the image regions still to cover (red), and a hint for the next view. --port 0 turns it off.
+the detected corners (green), the image regions still to cover (red), and a hint for the next view.
+--port 0 turns it off.
 
-    python3 tools/calibrate_camera.py head                    # head, left_wrist, right_wrist, or a /dev/video* path
-    python3 tools/calibrate_camera.py left_wrist --square-mm 29.6   # if the printed squares measure differently
-    python3 tools/calibrate_camera.py head --from-dir ~/calib_captures/head   # recalibrate from saved views
+    python3 camera/calibrate_camera.py head                    # head, left_wrist, right_wrist, or a /dev/video* path
+    python3 camera/calibrate_camera.py left_wrist --square-mm 29.6   # if printed squares measure differently
+    python3 camera/calibrate_camera.py head --from-dir ~/calib_captures/head   # recalibrate from saved views
 
 Ctrl+C stops capturing and calibrates with the views saved so far (needs at least 12).
 """
@@ -28,7 +30,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-
 
 
 def board_and_detector(square_mm: float, marker_mm: float):
@@ -82,10 +83,16 @@ class Preview:
 
             def do_GET(self):
                 if self.path != "/stream":
-                    page = b"<html><body style='margin:0;background:#111'><img src='/stream' style='width:100%;max-width:960px'></body></html>"
-                    self.send_response(200); self.send_header("Content-Type", "text/html"); self.end_headers(); self.wfile.write(page); return
+                    page = (b"<html><body style='margin:0;background:#111'>"
+                            b"<img src='/stream' style='width:100%;max-width:960px'></body></html>")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html")
+                    self.end_headers()
+                    self.wfile.write(page)
+                    return
                 self.send_response(200)
-                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame"); self.end_headers()
+                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+                self.end_headers()
                 try:
                     while True:
                         with preview.lock:
@@ -106,7 +113,8 @@ class Preview:
                 self.jpeg = buf.tobytes()
 
 
-REGION_NAMES = [["top-left", "top", "top-right"], ["left", "centre", "right"], ["bottom-left", "bottom", "bottom-right"]]
+REGION_NAMES = [["top-left", "top", "top-right"], ["left", "centre", "right"],
+                ["bottom-left", "bottom", "bottom-right"]]
 
 
 def hint(grid, tilted, need_tilted, n_views, need_views):
@@ -122,7 +130,8 @@ def hint(grid, tilted, need_tilted, n_views, need_views):
 
 
 def annotate(frame, img_pts, grid, n_views, need_views, tilted, status, tip):
-    out = frame.copy(); h, w = out.shape[:2]
+    out = frame.copy()
+    h, w = out.shape[:2]
     for r in range(3):
         for c in range(3):
             if not grid[r, c]:
@@ -132,7 +141,8 @@ def annotate(frame, img_pts, grid, n_views, need_views, tilted, status, tip):
         for x, y in img_pts:
             cv2.circle(out, (int(x), int(y)), 3, (0, 255, 0), -1)
     cv2.rectangle(out, (0, 0), (w, 50), (0, 0, 0), -1)
-    cv2.putText(out, f"views {n_views}/{need_views}  tilted {tilted}  {status}", (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1)
+    cv2.putText(out, f"views {n_views}/{need_views}  tilted {tilted}  {status}", (8, 20), cv2.FONT_HERSHEY_SIMPLEX,
+                0.55, (255, 255, 255), 1)
     cv2.putText(out, tip, (8, 42), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 1)
     return out
 
@@ -151,12 +161,16 @@ def calibrate(views, w, h):
 
 def write_yaml(path, name, w, h, K, dist, rms, n_views, square_mm):
     P = np.hstack([K, np.zeros((3, 1))])
-    row = lambda a: "[" + ", ".join(f"{v:.6f}" for v in a) + "]"
+
+    def row(a):
+        return "[" + ", ".join(f"{v:.6f}" for v in a) + "]"
+
     hfov = math.degrees(2 * math.atan(w / (2 * K[0, 0])))
     vfov = math.degrees(2 * math.atan(h / (2 * K[1, 1])))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        f"# {name}: calibrated {time.strftime('%Y-%m-%d')} with tools/calibrate_camera.py, ChArUco 8x6, {square_mm} mm squares,\n"
+        f"# {name}: calibrated {time.strftime('%Y-%m-%d')} with xlerobot-tools camera/calibrate_camera.py, "
+        f"ChArUco 8x6, {square_mm} mm squares,\n"
         f"# {n_views} views, RMS reprojection error {rms:.3f} px; HFOV {hfov:.1f} deg, VFOV {vfov:.1f} deg at {w}x{h}\n"
         f"image_width: {w}\nimage_height: {h}\ncamera_name: {name}\n"
         f"camera_matrix:\n  rows: 3\n  cols: 3\n  data: {row(K.ravel())}\n"
@@ -177,7 +191,8 @@ def finish(views, w, h, name, out, square_mm):
         rms, K, dist, errs = calibrate(views, w, h)
     hfov, vfov = write_yaml(out, name, w, h, K, dist, rms, len(views), square_mm)
     print(f"\nRMS reprojection error {rms:.3f} px over {len(views)} views (good: < 0.5 px; usable: < 1 px)")
-    print(f"fx {K[0,0]:.1f}  fy {K[1,1]:.1f}  cx {K[0,2]:.1f}  cy {K[1,2]:.1f}   HFOV {hfov:.1f} deg  VFOV {vfov:.1f} deg")
+    print(f"fx {K[0,0]:.1f}  fy {K[1,1]:.1f}  cx {K[0,2]:.1f}  cy {K[1,2]:.1f}   "
+          f"HFOV {hfov:.1f} deg  VFOV {vfov:.1f} deg")
     print("distortion k1 k2 p1 p2 k3:", np.round(dist[:5], 4).tolist())
     print("wrote", out)
 
@@ -188,7 +203,8 @@ def main():
     ap.add_argument("--square-mm", type=float, default=30.0, help="measured printed square size")
     ap.add_argument("--marker-mm", type=float, default=22.0)
     ap.add_argument("--views", type=int, default=30)
-    ap.add_argument("--min-corners", type=int, default=8, help="corners needed for a view (partial views at the image edge count)")
+    ap.add_argument("--min-corners", type=int, default=8,
+                    help="corners needed for a view (partial views at image edge count)")
     ap.add_argument("--width", type=int, default=640)
     ap.add_argument("--height", type=int, default=480)
     ap.add_argument("--from-dir", type=Path, help="calibrate from saved views instead of the camera")
@@ -203,20 +219,27 @@ def main():
     if a.from_dir:
         views, w, h = [], a.width, a.height
         for f in sorted(a.from_dir.glob("*.png")):
-            gray = cv2.imread(str(f), cv2.IMREAD_GRAYSCALE); h, w = gray.shape
+            gray = cv2.imread(str(f), cv2.IMREAD_GRAYSCALE)
+            h, w = gray.shape
             o, i = detect(detector, board, gray)
-            if o is not None and len(o) >= a.min_corners: views.append((o, i))
+            if o is not None and len(o) >= a.min_corners:
+                views.append((o, i))
         print(f"{len(views)} usable views in {a.from_dir}")
-        finish(views, w, h, name, out, a.square_mm); return
+        finish(views, w, h, name, out, a.square_mm)
+        return
 
     device = a.camera if a.camera.startswith("/dev/") else f"/dev/cam_{a.camera}"
     cap = cv2.VideoCapture(device, cv2.CAP_V4L2)
     cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, a.width); cap.set(cv2.CAP_PROP_FRAME_HEIGHT, a.height); cap.set(cv2.CAP_PROP_FPS, 30)
-    if not cap.isOpened(): sys.exit(f"cannot open {device}")
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, a.width)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, a.height)
+    cap.set(cv2.CAP_PROP_FPS, 30)
+    if not cap.isOpened():
+        sys.exit(f"cannot open {device}")
     save_dir = a.save_dir or Path.home() / "calib_captures" / name
     save_dir.mkdir(parents=True, exist_ok=True)
-    for f in save_dir.glob("*.png"): f.unlink()  # fresh session
+    for f in save_dir.glob("*.png"):  # fresh session
+        f.unlink()
     views, feats, prev, still_since, last_print = [], [], None, None, 0.0
     w = h = None
     preview = Preview(a.port) if a.port else None
@@ -226,7 +249,8 @@ def main():
     try:
         while True:
             ok, frame = cap.read()
-            if not ok: continue
+            if not ok:
+                continue
             h, w = frame.shape[:2]
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             o, i = detect(detector, board, gray)
@@ -245,21 +269,26 @@ def main():
                           for g in feats)
                 status = "moving" if still_since is None else ("hold..." if new else "already have this view")
                 if new and still_since and time.time() - still_since > 0.4:
-                    views.append((o, i)); feats.append(f); still_since = None
+                    views.append((o, i))
+                    feats.append(f)
+                    still_since = None
                     cv2.imwrite(str(save_dir / f"view_{len(views):02d}.png"), gray)
                     status = f"CAPTURED view {len(views)}"
             else:
                 prev, still_since = None, None
-                if n: status = f"only {n} corners"
+                if n:
+                    status = f"only {n} corners"
             grid = coverage(views, w, h)
             tilted = sum(1 for g in feats if g[3] > 0.05)
             if preview:
                 tip = hint(grid, tilted, a.views // 4, len(views), a.views)
-                preview.show(annotate(frame, i if n >= a.min_corners else None, grid, len(views), a.views, tilted, status, tip))
+                pts = i if n >= a.min_corners else None
+                preview.show(annotate(frame, pts, grid, len(views), a.views, tilted, status, tip))
             if time.time() - last_print > 0.5 or status.startswith("CAPTURED"):
                 cells = "".join("#" if c else "." for c in grid.ravel())
-                print(f"\r views {len(views):2d}/{a.views}  corners {n:2d}  covered [{cells[0:3]}|{cells[3:6]}|{cells[6:9]}] "
-                      f"tilted {tilted:2d}  {status:24s}", end="", flush=True)
+                print(f"\r views {len(views):2d}/{a.views}  corners {n:2d}  "
+                      f"covered [{cells[0:3]}|{cells[3:6]}|{cells[6:9]}] tilted {tilted:2d}  {status:24s}",
+                      end="", flush=True)
                 last_print = time.time()
             if len(views) >= a.views and grid.all() and tilted >= a.views // 4:
                 break

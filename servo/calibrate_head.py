@@ -8,8 +8,8 @@ records their middle (homing) and range like LeRobot's calibration, writes that 
 Middle pose = 0 degrees: head facing straight forward (the wheel side), camera level
 
     source ~/anaconda3/etc/profile.d/conda.sh && conda activate lerobot
-    python tools/calibrate_head.py
-    ROBOT_PORT1=/dev/ttyACM0 python tools/calibrate_head.py
+    python servo/calibrate_head.py
+    ROBOT_PORT1=/dev/ttyACM0 python servo/calibrate_head.py
 """
 
 import json
