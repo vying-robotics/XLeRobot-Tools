@@ -6,7 +6,7 @@ flat) in front of the camera and move it slowly: a view is captured automaticall
 in a new place, size or tilt. The terminal shows the corners found, which parts of the image are covered, and how many
 views are saved. Cover the whole image, corners included, at a mix of distances and with tilts of up to ~45 deg. When
 enough views are in (default 30, all 9 image regions, some tilted), it calibrates and writes a ROS camera_info YAML to
-hardware/calibration/cameras/<camera>.yaml. Same resolution as recording: 640x480 MJPG.
+<camera>.yaml in the current folder; copy it into xlerobot_sim/config/cameras/ (the twin's cameras). Same resolution as recording: 640x480 MJPG.
 
 Live view: open http://<jetson>:8090 in a browser (e.g. http://192.168.88.42:8090 on ethernet) to see the camera with
 the detected corners (green), the image regions still to cover (red), and a hint for the next view. --port 0 turns it off.
@@ -29,7 +29,6 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-REPO = Path(__file__).resolve().parents[1]
 
 
 def board_and_detector(square_mm: float, marker_mm: float):
@@ -194,11 +193,11 @@ def main():
     ap.add_argument("--height", type=int, default=480)
     ap.add_argument("--from-dir", type=Path, help="calibrate from saved views instead of the camera")
     ap.add_argument("--save-dir", type=Path, help="where captured views go (default ~/calib_captures/<camera>)")
-    ap.add_argument("--out", type=Path, help="output YAML (default hardware/calibration/cameras/<camera>.yaml)")
+    ap.add_argument("--out", type=Path, help="output YAML (default ./<camera>.yaml)")
     ap.add_argument("--port", type=int, default=8090, help="browser live view port (0 = off)")
     a = ap.parse_args()
     name = Path(a.camera).name if a.camera.startswith("/dev/") else a.camera
-    out = a.out or REPO / "hardware" / "calibration" / "cameras" / f"{name}.yaml"
+    out = a.out or Path(f"{name}.yaml")
     board, detector = board_and_detector(a.square_mm, a.marker_mm)
 
     if a.from_dir:
