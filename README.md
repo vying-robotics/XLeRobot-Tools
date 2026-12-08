@@ -35,6 +35,7 @@ With udev names, export them once in `~/.bashrc`
 | `mask_check.py` | Returns robot-body scan filter removes, in robot coordinates |
 | `loc_monitor.py` | Localization quality while driving: share of scan points on map walls, AMCL pose and spread |
 | `turn_monitor.py` | Total turn from wheel odometry, EKF and gyro while you turn robot a known amount |
+| `turn720.py` | Wheelbase calibration, **moves base**: backs out of dock, turns 720° left, and then right on wheel odometry, measures real angle by matching lidar scans. Prints effective wheel separation (`--dry`: no motion) |
 | `tf_gaps.py` | Rate, gaps, and arrival lag of one TF transform |
 | `cmd_log.py` | Velocity commands, one line per change of direction |
 | `joy_log.py` | Gamepad button and axis numbers, for teleop config |
