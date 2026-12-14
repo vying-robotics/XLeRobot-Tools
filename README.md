@@ -90,3 +90,4 @@ Rebuild a map from a recorded run with different settings, in an isolated ROS do
 - `calibrate_camera.py`: lens calibration (intrinsics, distortion) of the USB cameras with a printed ChArUco board;
   writes a ROS camera_info YAML (xlerobot-sim's twin cameras read these)
 - `focus_camera.py`: live focus helper for the USB cameras' screw-in lenses
+- `stream_check.py`: stream several USB cameras together; frames, rate, read failures, longest gap and kernel USB disconnects during the run (finds cameras that drop only when the others stream: hub power)
