@@ -43,6 +43,7 @@ With udev names, export them once in `~/.bashrc`
 | `turn720.py` | Wheelbase calibration, **moves base**: backs out of dock, turns 720° left, and then right on wheel odometry, measures real angle by matching lidar scans. Prints effective wheel separation (`--dry`: no motion) |
 | `tf_gaps.py` | Rate, gaps, and arrival lag of one TF transform |
 | `cmd_log.py` | Velocity commands, one line per change of direction |
+| `drive_log.py` | A drive at 10 Hz to CSV: map pose, speed after controller, twist_mux and collision monitor, odometry, monitor's action and zone; on Ctrl-C prints where the robot was slowed and by which zone |
 | `joy_log.py` | Gamepad button and axis numbers, for teleop config |
 | `bg_launch.py` | Start launch in the background so `kill -INT` still stops it cleanly |
 | `loop_check.py` | From a bag: odometry drift over a closed loop |
