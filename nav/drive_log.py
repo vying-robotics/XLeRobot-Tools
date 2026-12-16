@@ -13,6 +13,7 @@ import math
 import signal
 import sys
 import time
+from collections import Counter
 from pathlib import Path
 
 import rclpy
@@ -70,8 +71,10 @@ class DriveLog(Node):
             if start is None:
                 start = r
             if i + 1 == len(slowed) or float(slowed[i + 1][0]) - float(r[0]) > 0.5:
-                print(f"  {start[0]}-{r[0]} s  {start[8]} ({start[9]})  from ({start[1]}, {start[2]}) "
-                      f"to ({r[1]}, {r[2]}), controller {start[4]} m/s -> out {start[6]} m/s")
+                stretch = [x for x in slowed if float(start[0]) <= float(x[0]) <= float(r[0])]
+                kinds = Counter(f"{x[8]} ({x[9]})" for x in stretch).most_common()   # every action, most samples first
+                print(f"  {start[0]}-{r[0]} s  {', '.join(f'{k} {n / 10:.1f} s' for k, n in kinds)}  from ({start[1]}, "
+                      f"{start[2]}) to ({r[1]}, {r[2]}), controller {start[4]} m/s -> out {start[6]} m/s")
                 start = None
 
 
