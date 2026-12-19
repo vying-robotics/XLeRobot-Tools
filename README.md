@@ -46,6 +46,7 @@ With udev names, export them once in `~/.bashrc`
 | `drive_log.py` | A drive at 10 Hz to CSV: map pose, speed after controller, twist_mux and collision monitor, odometry, monitor's action and zone; on Ctrl-C prints where the robot was slowed and by which zone |
 | `joy_log.py` | Gamepad button and axis numbers, for teleop config |
 | `bg_launch.py` | Start launch in the background so `kill -INT` still stops it cleanly |
+| `cam_bridge.sh` | Foxglove bridge serving only the runner's three cameras and skill status, for screen sharing without nav stack UI |
 | `loop_check.py` | From a bag: odometry drift over a closed loop |
 | `odom_map.py` | From a bag: map from odometry alone (checks odometry and lidar mount) |
 | `yaw_sweep.py` | From a bag: lidar mounting yaw that makes that map sharpest |
