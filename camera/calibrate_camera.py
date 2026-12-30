@@ -9,7 +9,7 @@ enough views are in (default 30, all 9 image regions, some tilted), it calibrate
 <camera>.yaml in current folder; copy it into xlerobot-sim's xlerobot_sim/config/cameras/ (the twin's cameras).
 Same resolution as recording: 640x480 MJPG.
 
-Live view: open http://<jetson>:8090 in a browser (e.g. http://192.168.88.42:8090 on ethernet) to see the camera with
+Live view: open http://<jetson>:8090 in a browser (e.g. http://xlerobot.local:8090) to see the camera with
 the detected corners (green), the image regions still to cover (red), and a hint for the next view.
 --port 0 turns it off.
 
